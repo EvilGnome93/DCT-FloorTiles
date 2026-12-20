@@ -27,7 +27,7 @@ goes into the floor.
 * **Fewer cable problems:** nobody trips over cables, cables don't interfere with each other, and every cable counts as
   tidy. That's hard to test in a running company, so it should work. If it doesn't, please make a report
 
-<img src="images/tile-looks.png" width="720" alt="The four tile looks: Light, Grey, Dark and Blue-grey, each with two lifted tiles">
+<img src="images/tile-looks.png" width="720" alt="The four tile looks: Light, Grey, Dark and Blue-grey, each with one lifted tile">
 
 The picture of the four looks is drawn from the mod's own tile data. In the game, light and shadow make them look a
 little different.
