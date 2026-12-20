@@ -1,0 +1,19 @@
+# Notes, plans, backups and test saves: not in the repo
+_dev/
+CLAUDE.md
+
+# Each player's own settings
+config.json
+
+# UE4SS / game dumps
+UE4SS.log
+*.dmp
+
+# Build output
+dist/
+*.zip
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/

@@ -1,0 +1,26 @@
+{
+  "id": "FloorTiles",
+  "name": "Floor Tiles",
+  "version": "0.9.0",
+  "author": "EvilGnome93",
+  "description": "A raised floor for the Datacenter hall: floor tiles you can lift, with the power and network cables below them. Bought on the Locations page. In co-op, everybody needs the mod.",
+  "descriptions": {
+    "nl": "Een verhoogde vloer voor de Datacenter-hal: vloertegels die je kunt optillen, met de stroom- en netwerkkabels eronder. Te koop op de locatiepagina. In co-op heeft iedereen de mod nodig.",
+    "de": "Ein Doppelboden für die Datacenter-Halle: Bodenplatten zum Anheben, mit den Strom- und Netzwerkkabeln darunter. Zu kaufen auf der Standortseite. Im Koop brauchen alle die Mod."
+  },
+  "min_modkit": "0.8.5",
+  "multiplayer": "any",
+  "coop": "testing",
+  "settings": [
+    { "key": "price", "type": "number", "default": 750000, "min": 0, "max": 10000000, "step": 50000, "unit": "$",
+      "label": { "en": "Price", "nl": "Prijs", "de": "Preis" } },
+    { "key": "key", "type": "key", "default": "T",
+      "label": { "en": "Lift or lay a tile (Shift: move a cable, Ctrl: where it goes down)", "nl": "Tegel optillen of terugleggen (Shift: kabel verplaatsen, Ctrl: waar hij de vloer in gaat)", "de": "Platte anheben oder zurücklegen (Umschalt: Kabel verlegen, Strg: wo es in den Boden geht)" } },
+    { "key": "cables", "type": "choice", "default": "below",
+      "label": { "en": "Cables are usually", "nl": "Kabels liggen normaal", "de": "Kabel liegen normalerweise" },
+      "options": [ { "value": "below", "label": { "en": "Below the floor", "nl": "Onder de vloer", "de": "Unter dem Boden" } }, { "value": "floor", "label": { "en": "On the floor", "nl": "Op de vloer", "de": "Auf dem Boden" } } ] },
+    { "key": "look", "type": "choice", "default": "light",
+      "label": { "en": "Tiles of a new floor (also on the Locations page)", "nl": "Tegels van een nieuwe vloer (ook op de locatiepagina)", "de": "Platten eines neuen Bodens (auch auf der Standortseite)" },
+      "options": [ { "value": "light", "label": { "en": "Light", "nl": "Licht", "de": "Hell" } }, { "value": "grey", "label": { "en": "Grey", "nl": "Grijs", "de": "Grau" } }, { "value": "dark", "label": { "en": "Dark, like the hall", "nl": "Donker, zoals de hal", "de": "Dunkel, wie die Halle" } }, { "value": "blue", "label": { "en": "Blue-grey", "nl": "Blauwgrijs", "de": "Blaugrau" } } ] }
+  ]
+}
