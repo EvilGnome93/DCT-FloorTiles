@@ -2,9 +2,6 @@
 
 Real datacenters hide their cables under a raised floor. Now yours can too.
 
-<img src="images/cables-below.png" height="300" alt="Two lifted floor tiles: below them a steel frame, yellow cable trays and power cables">
-<img src="images/cable-on-floor.png" height="300" alt="A cable on top of the light floor tiles, going into the floor through a rubber ring">
-
 Buy the raised floor once for your Datacenter hall. Your power and network cables then run below the tiles, in yellow
 cable trays. Lift a tile to see them, choose per cable whether it runs on the floor or below it, and choose where it
 goes into the floor.
