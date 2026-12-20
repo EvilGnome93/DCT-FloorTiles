@@ -18,6 +18,8 @@ goes into the floor.
 * **Your choice per cable:** look at a cable and press **Shift+T** to put it on the floor or back below it
 * **Where it goes into the floor:** look at a spot on a cable and press **Ctrl+T**. Each end has its own spot. A cable
   that lies on the floor goes below with it
+* **A hint shows the keys:** look at a tile or a cable and a small box below the middle of the screen tells you which
+  key does what there
 * **Rubber rings** where a cable goes through a closed tile
 * **Four looks:** Light, Grey, Dark (like the hall) and Blue-grey. Once you own the floor, the button on its card
   switches between them
@@ -54,6 +56,7 @@ In the mod's settings in the game, or in `config.json`. A new key works from the
 |---------|---------|--------------|
 | `price` | 750000 | What the raised floor costs, in dollars |
 | `key` | T | Lifts or lays a tile. With Shift it moves a cable, with Ctrl it picks where a cable goes into the floor |
+| `hints` | on | The box with the keys when you look at a tile or a cable |
 | `cables` | below | Where cables run unless you chose otherwise for one: `below` or `floor` |
 | `look` | light | The look of a new floor: `light`, `grey`, `dark` or `blue`. Change it later with the button on the card |
 

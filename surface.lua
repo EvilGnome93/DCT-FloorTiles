@@ -95,12 +95,21 @@ function M.new(hall, opt)
 
   -- The cable the player looks at: "switch" lays it on the floor or below it, "enter" lets it go through the floor at that
   -- spot. See cables.lua. Returns what came of it and all choices.
+  local function gap(x, y)                              -- an open tile at x, y: the look goes through the floor there
+    local i, j = T.tile_at(area, x, y)
+    return i ~= nil and open[T.key(i, j)] == true
+  end
   function S.cable(what, from, dir, far)
-    local to = cables[what](from, dir, far, function(x, y)
-      local i, j = T.tile_at(area, x, y)
-      return i ~= nil and open[T.key(i, j)] == true
-    end)
+    local to = cables[what](from, dir, far, gap)
     return to, cables.choices()
+  end
+  -- For the hint, changes nothing: the cable the player looks at (see cables.lua), and whether the tile at x, y is open
+  -- (nil: no tile there).
+  function S.peek(from, dir, far) return cables.peek(from, dir, far, gap) end
+  function S.tile(x, y)
+    local i, j = T.tile_at(area, x, y)
+    if not i then return nil end
+    return open[T.key(i, j)] == true
   end
 
   -- Lifts or lays the tile at x, y. Returns true when there is one.

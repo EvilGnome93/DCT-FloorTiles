@@ -238,6 +238,7 @@ local function load(opt)
     if not cache[n] then cache[n] = assert(loadfile(DIR .. "/" .. n .. ".lua", "t", env))() end
     return cache[n]
   end
+  W.req = env.require                       -- the mod's own modules, e.g. the hint
   assert(loadfile(DIR .. "/main.lua", "t", env))()
   events.game_ready()
 end
@@ -565,5 +566,35 @@ load({ lang = "nl", bought = true }); run(8); check(W.card.button == "Tegels: Li
 load({ lang = "nl" }); run(1); check(W.card.title == "Floor Tiles" and W.card.button:find("Kopen", 1, true), "Dutch")
 load({ bought = true, broken = true }); run(8); check(has("can't be drawn below") and not hid(W.box) and n_of("cables") == 0, "broken: the game's cable stays")
 check(DCT == nil, "DCT is no global")
+--## part
+-- The hint: which key does what where the player looks
+local function hint() local h = W.req("hint").last; if not h then return "-" end
+  local t = { h.title }; for _, k in ipairs(h.keys) do t[#t + 1] = k[1] .. " " .. k[2] end return table.concat(t, " | ") end
+load({ bought = true }); only_box(); run(8)
+W.box.InputCablePoints = { V(-212, 262, .6), V(-500, 262, .6) }; run(5)   -- along the tiles looked at
+look_at(-350, 262, .6, -350, 100, 160); run(1)
+check(hint() == "Floor tile | T Lift", "a cable below a closed tile can't be seen: " .. hint())
+W.aim = V(-350, 246, .6); keys.T(); look_at(-350, 262, -42, -350, 200, 160); run(1)
+check(hint() == "Power cable | T Lay | Shift+T On the floor | Ctrl+T Into the floor here", "a cable below an open tile: " .. hint())
+W.aim = V(-350, 246, .6); keys.T(); run(1)
+look_at(-350, 600, .6, -350, 500, 160); run(1)
+check(hint() == "Floor tile | T Lift", "only a tile: " .. hint())
+keys.T(); run(1); check(hint() == "Floor tile | T Lay", "an open tile: " .. hint())
+keys.T(); run(1)
+W.aim = V(-350, 600, 90); run(1); check(hint() == "-", "a machine in the way: " .. hint())
+look_at(5000, 0, .6, 5000, -100, 160); run(1); check(hint() == "-", "outside the hall: " .. hint())
+look_at(-208, 262, 7, -208, 100, 160); keys["SHIFT+T"](); run(1)
+check(hint():find("Shift+T Below the floor", 1, true), "a cable on the floor: " .. hint())
+W.building = true; run(1); check(hint() == "-", "not while building"); W.building = false
+run(1); check(hint() ~= "-", "back after building")
+local n = #W.data.cables; run(10); check(#W.data.cables == n and #W.data.open == 0, "looking changes nothing")
+quiet("hint")
+load({ bought = true, cfg = { key = "G", cables = "floor" }, lang = "de" }); only_box(); run(8)
+look_at(-208, 262, 7, -208, 100, 160); run(1)
+check(hint() == "Stromkabel | G Anheben | Umschalt+G Unter den Boden | Strg+G Hier in den Boden", "German, another key: " .. hint())
+load({ bought = true, cfg = { hints = false } }); only_box(); run(8)
+look_at(-350, 262, .6, -350, 100, 160); run(1); check(hint() == "-", "setting: no hints")
+load({}); run(8); look_at(-350, 262, .6, -350, 100, 160); run(1); check(hint() == "-", "not bought: no hints")
+W.menu = true; run(2); check(hint() == "-", "main menu: no hint")
 --## end
 print(string.format("%d checks, %d failed", count, fails))

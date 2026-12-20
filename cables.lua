@@ -201,6 +201,14 @@ function M.new(changed, on_floor, choices)
     return best, spot
   end
 
+  -- The cable the player looks at, for the hint: { kind = 0 power or 2 network, floor = lies on the floor }, or nil.
+  -- Changes nothing.
+  function S.peek(from, dir, far, gap)
+    local d = looked_at(from, dir, far, gap)
+    if not d then return nil end
+    return { kind = tonumber(d.name:match("^(%d+):")), floor = lies_on_floor(d) }
+  end
+
   -- Lays the cable the player looks at on the floor or below it. Returns where it is now, or nil without a cable.
   function S.switch(from, dir, far, gap)
     local d = looked_at(from, dir, far, gap)
