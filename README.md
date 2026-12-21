@@ -103,6 +103,10 @@ Thanks to MajinBarx for fixing the ModKit within the hour when testing this mod 
 
 ## License
 
-[MIT](LICENSE). The parts from Area Extension and The Office fall under their own MIT licenses:
+All rights reserved, see [LICENSE](LICENSE). You're free to play with this mod and show it in videos and streams. Want to
+use its code, models or pictures, or upload it somewhere else? Just ask me first.
+The parts from Area Extension and The Office stay under their own MIT licenses:
 [LICENSE-AreaExtension.txt](LICENSE-AreaExtension.txt) and [LICENSE-TheOffice.txt](LICENSE-TheOffice.txt).
+Versions up to and including 0.9.1 were released under the MIT License and stay under it.
+
 This mod uses the DCT ModKit API; it changes no game files.
