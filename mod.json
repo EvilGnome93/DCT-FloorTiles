@@ -1,7 +1,7 @@
 {
   "id": "FloorTiles",
   "name": "Floor Tiles",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "author": "EvilGnome93",
   "description": "A raised floor for the Datacenter hall: floor tiles you can lift, with the power and network cables below them. Bought on the Locations page. In co-op, everybody needs the mod.",
   "descriptions": {
@@ -18,7 +18,7 @@
       "label": { "en": "Lift or lay a tile (Shift: move a cable, Ctrl: where it goes down)", "nl": "Tegel optillen of terugleggen (Shift: kabel verplaatsen, Ctrl: waar hij de vloer in gaat)", "de": "Platte anheben oder zurücklegen (Umschalt: Kabel verlegen, Strg: wo es in den Boden geht)" } },
     { "key": "hints", "type": "bool", "default": true,
       "label": { "en": "Show which key does what when you look at a tile or a cable", "nl": "Laat zien welke toets wat doet als je naar een tegel of kabel kijkt", "de": "Zeigen, welche Taste was tut, wenn du auf eine Platte oder ein Kabel schaust" } },
-    { "key": "cables", "type": "choice", "default": "below",
+    { "key": "cables", "type": "choice", "default": "floor",
       "label": { "en": "Cables are usually", "nl": "Kabels liggen normaal", "de": "Kabel liegen normalerweise" },
       "options": [ { "value": "below", "label": { "en": "Below the floor", "nl": "Onder de vloer", "de": "Unter dem Boden" } }, { "value": "floor", "label": { "en": "On the floor", "nl": "Op de vloer", "de": "Auf dem Boden" } } ] },
     { "key": "look", "type": "choice", "default": "light",

@@ -3,7 +3,7 @@
 -- sees it. Which tiles are open and how the cables run is kept per player: the ModKit has no way yet to tell the others.
 local Surface, Card, Tiles, Hint = require("surface"), require("card"), require("tiles"), require("hint")
 
-local cfg = DCT.config({ price = 750000, key = "T", look = "light", cables = "below", hints = true })
+local cfg = DCT.config({ price = 750000, key = "T", look = "light", cables = "floor", hints = true })
 local PRICE = math.max(0, math.floor(tonumber(cfg.price) or 750000))
 local MARK = "bought"
 

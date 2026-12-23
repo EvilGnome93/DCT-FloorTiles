@@ -2,9 +2,9 @@
 
 Real datacenters hide their cables under a raised floor. Now yours can too.
 
-Buy the raised floor once for your Datacenter hall. Your power and network cables then run below the tiles, in yellow
-cable trays. Lift a tile to see them, choose per cable whether it runs on the floor or below it, and choose where it
-goes into the floor.
+Buy the raised floor once for your Datacenter hall. Your power and network cables can then run below the tiles, in
+yellow cable trays. Lift a tile to see them, choose per cable whether it runs on the floor or below it, and choose where
+it goes into the floor.
 
 > Co-op hasn't been played with a second player yet. Please report problems in
 > [Issues](https://github.com/EvilGnome93/DCT-FloorTiles/issues).
@@ -13,9 +13,10 @@ goes into the floor.
 
 * **One purchase for the whole Datacenter hall**, on the Locations page of the Company menu: $750,000 (a setting)
 * **Floor tiles** with a steel frame below them. Look at a tile and press **T** to lift it or put it back
-* **Power and network cables run below the floor**, in yellow trays. They follow by themselves when you lay, move or
+* **Power and network cables run below the floor**, in yellow trays. They follow by themselves when you move or
   sell a cable
-* **Your choice per cable:** look at a cable and press **Shift+T** to put it on the floor or back below it
+* **Your choice per cable:** a cable you lay stays on the floor. Look at it and press **Shift+T** to put it below the
+  floor or back on top. Short cables, like a switch right next to a rack, can go below too
 * **Where it goes into the floor:** look at a spot on a cable and press **Ctrl+T**. Each end has its own spot. A cable
   that lies on the floor goes below with it
 * **A hint shows the keys:** look at a tile or a cable and a small box below the middle of the screen tells you which
@@ -57,7 +58,7 @@ In the mod's settings in the game, or in `config.json`. A new key works from the
 | `price` | 750000 | What the raised floor costs, in dollars |
 | `key` | T | Lifts or lays a tile. With Shift it moves a cable, with Ctrl it picks where a cable goes into the floor |
 | `hints` | on | The box with the keys when you look at a tile or a cable |
-| `cables` | below | Where cables run unless you chose otherwise for one: `below` or `floor` |
+| `cables` | floor | Where cables run unless you chose otherwise for one: `floor` or `below` |
 | `look` | light | The look of a new floor: `light`, `grey`, `dark` or `blue`. Change it later with the button on the card |
 
 ## Good to know

@@ -34,7 +34,7 @@ function M.stretches(p, plug_a, plug_b)
   while i <= n do
     local last = i
     if floor_level(p[i]) then while last < n and floor_level(p[last + 1]) do last = last + 1 end end
-    if last > i then
+    if last > i or (n == 1 and plug_a and plug_b and floor_level(p[1])) then   -- a short cable: one corner between its plugs
       local s = { i = i, last = last, way = {}, at = {}, all = 0, a0 = 0, b0 = 0 }
       local function put(v)
         local w, b = { X = v.X, Y = v.Y, Z = 0 }, s.way[#s.way]

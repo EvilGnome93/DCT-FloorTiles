@@ -118,11 +118,13 @@ function M.new(changed, on_floor, choices)
     if not DCT.valid(c.o) or not valid(c.o[c.l.src]) or not valid(c.route) or not valid(c.route.Tube) then return false end
     if c.route.Tube.bVisible == false then return false end                      -- hidden by another mod: runs inside a wall
     local p = read(c)
-    if #p < 2 then return false end
+    local a, b = plug(c.route, 1), plug(c.route, 2)
+    -- A short cable has 0 or 1 corners (a switch right next to a rack). With none, draw it with one in the middle.
+    if #p == 0 and a and b then p = { { X = (a.X + b.X) / 2, Y = (a.Y + b.Y) / 2, Z = 1 } } end
+    if #p < 1 or (#p < 2 and not (a and b)) then return false end
     seen[c.key] = true
     local d = all[c.key]
     if not d then d = { hidden = {} }; all[c.key] = d end
-    local a, b = plug(c.route, 1), plug(c.route, 2)
     d.c, d.name = c, name_of(c.kind, b)
     d.p, d.a, d.b = p, a, b
     local sig = signature(p, a, b) .. (lies_on_floor(d) and " floor" or "")
