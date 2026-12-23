@@ -17,6 +17,11 @@ M.sub, M.dot, M.cross, M.size = sub, dot, cross, size
 local function floor_level(p) return p.Z < LANE and p.Z > -5 end
 
 local OUT = 12               -- cm a cable sticks out of its plug at least
+-- At a plug (Geoffrey's sketch, 2026-12-23): an S-curve down onto the tiles like the game's own cable, a flat bit on the
+-- tiles, a tight bend down into the floor, and below the floor an L to the cable's own way
+local HANDLE = 12            -- cm the S-curve leaves the plug flat (its handle)
+local LAND = 32              -- cm in front of the plug where the S-curve reaches the tiles
+local DROP = 48              -- cm in front of the plug where it goes into the floor, unless the player chose a spot
 
 -- The two plugs in the order of the corners.
 local function in_order(p, a, b)
@@ -65,10 +70,56 @@ end
 
 -- The cm from an end ("a" or "b") where the cable goes through the floor: the player's choice, as far as it is possible.
 function M.through(s, side, chosen)
-  if not chosen then return s[side .. "0"] end
+  if not chosen then
+    if not s["plug_" .. side] then return s[side .. "0"] end
+    chosen = DROP + 15                                  -- below the floor it joins its way past the ring (see corner)
+  end
   local least = s["plug_" .. side] and OUT or 0
   local other = s.all - s[side == "a" and "b0" or "a0"]  -- never past the usual place of the other end
   return max(min(chosen, s.all / 2 - 10, other - 10), min(least, s[side .. "0"]))
+end
+
+-- The way a plug points, flat: its up points out of the machine; a plug that points up or down goes towards the cable.
+local function plug_dir(pl, toward)
+  local d = pl.D
+  if d and d.X * d.X + d.Y * d.Y > 0.5 then return unit({ X = d.X, Y = d.Y, Z = 0 }) end
+  local v = { X = toward.X - pl.X, Y = toward.Y - pl.Y, Z = 0 }
+  return size(v) > 0.1 and unit(v) or { X = 1, Y = 0, Z = 0 }
+end
+local function out_of(pl, dir, t, z) return { X = pl.X + dir.X * t, Y = pl.Y + dir.Y * t, Z = z or 0 } end
+-- The S from the plug down onto the tiles, points from the plug out: flat at both ends
+-- A plug that points down first goes down. The handles shrink with the room, so a short S never folds back.
+local function s_curve(pl, dir, z0, z1, land)
+  local h = min(HANDLE, land * 0.4)
+  local hu, hz = h, 0
+  if pl.D and pl.D.Z < -0.7 then hu, hz = 0, min(land * 0.6, (z0 - z1) * 0.7) end
+  local list = {}
+  for k = 1, 12 do
+    local t = k / 12
+    local u = 3 * (1 - t) ^ 2 * t * hu + 3 * (1 - t) * t * t * (land - h) + t ^ 3 * land
+    local z = (1 - t) ^ 3 * z0 + 3 * (1 - t) ^ 2 * t * (z0 - hz) + (3 * (1 - t) * t * t + t ^ 3) * z1
+    list[k] = out_of(pl, dir, u, z)
+  end
+  return list
+end
+-- Where it goes into the floor in front of the plug: DROP cm out, a little further when that is on the steel between tiles
+local function hole_at(pl, dir, far)
+  local function clear(c) local m = c % 100; return min(m, 100 - m) >= 6 end
+  local drop = max(OUT, min(DROP, far))                 -- a short cable: never past its middle
+  for step = 0, 15 do
+    local t = drop + (drop + step <= far and step or -step)
+    local h = out_of(pl, dir, t)
+    if t >= OUT and clear(h.X) and clear(h.Y) then return h, t end
+  end
+  return out_of(pl, dir, drop), drop
+end
+-- To a spot the player chose: how far it lies out in front of the plug, and the corner there (one right angle)
+local function ahead(pl, dir, w) return (w.X - pl.X) * dir.X + (w.Y - pl.Y) * dir.Y end
+-- Below the floor from the ring at h to the cable's own way at w: an L, first on the way the plug points
+local function corner(h, w, dir)
+  local d = (w.X - h.X) * dir.X + (w.Y - h.Y) * dir.Y
+  if d > 0 then return { X = h.X + dir.X * d, Y = h.Y + dir.Y * d } end
+  return { X = w.X - dir.X * d, Y = w.Y - dir.Y * d }
 end
 
 -- The line of a cable: from plug to plug, its floor stretches at height low, straight down and up at their ends.
@@ -96,21 +147,58 @@ function M.line(p, plug_a, plug_b, low, lift, ends)
       local a = M.through(s, "a", ends and ends[nr .. "a"])
       local b = s.all - M.through(s, "b", ends and ends[nr .. "b"])
       local pa, pb = M.along(s, a), M.along(s, b)
-      holes[#holes + 1] = { x = pa.X, y = pa.Y }
-      holes[#holes + 1] = { x = pb.X, y = pb.Y }
+      local ca, cb = ends and ends[nr .. "a"], ends and ends[nr .. "b"]
+      local da = s.plug_a and plug_dir(plug_a, s.way[2] or pb)
+      local db = s.plug_b and plug_dir(plug_b, s.way[#s.way - 1] or pa)
+      local ha, ta, hb, tb
+      if da and not ca then ha, ta = hole_at(plug_a, da, s.all / 2 - 4) end
+      if db and not cb then hb, tb = hole_at(plug_b, db, s.all / 2 - 4) end
+      local ga, gb = ha or pa, hb or pb
+      if ha then ha = out_of(ha, da, 2) end               -- the bend is rounded off: it goes through the tiles 2 cm before
+      if hb then hb = out_of(hb, db, 2) end               -- its corner, so the corner lies 2 cm past the middle of the ring
+      holes[#holes + 1] = { x = ga.X, y = ga.Y }
+      holes[#holes + 1] = { x = gb.X, y = gb.Y }
       local run = { pa }
+      if ha then table.insert(run, 1, corner(ha, pa, da)); table.insert(run, 1, { X = ha.X, Y = ha.Y }) end
       for k, v in ipairs(s.way) do if s.at[k] > a + 0.5 and s.at[k] < b - 0.5 then run[#run + 1] = v end end
       run[#run + 1] = pb
+      if hb then run[#run + 1] = corner(hb, pb, db); run[#run + 1] = { X = hb.X, Y = hb.Y } end
       for _, v in ipairs(run) do v.Z = 0 end
       runs[#runs + 1] = run
-      if a > s.a0 + 0.5 then                            -- first a part on the tiles
+      if da then                                        -- from a plug: the S onto the tiles, then the flat bit
+        if ha then
+          for _, v in ipairs(s_curve(plug_a, da, high_a, LAID, min(LAND, ta * 2 / 3))) do put(v.X, v.Y, v.Z) end
+          put(ha.X, ha.Y, LAID)
+        else                                            -- straight on to level with the chosen spot, one turn, to it
+          local far = max(ahead(plug_a, da, pa), OUT)
+          for _, v in ipairs(s_curve(plug_a, da, high_a, LAID, min(LAND, far * 2 / 3))) do put(v.X, v.Y, v.Z) end
+          local k = out_of(plug_a, da, far)
+          put(k.X, k.Y, LAID)
+          if ahead(plug_a, da, pa) < far - 1 then         -- the spot is beside or behind the plug: sideways first
+            local w = corner(pa, k, da); put(w.X, w.Y, LAID)
+          end
+          put(pa.X, pa.Y, LAID)
+        end
+      elseif a > s.a0 + 0.5 then                        -- first a part on the tiles
         local near = M.along(s, min(s.a0 / 2, OUT))
         put(near.X, near.Y, high_a); put(near.X, near.Y, LAID)
         for k, v in ipairs(s.way) do if s.at[k] > s.at[1] + OUT and s.at[k] < a - 0.5 then put(v.X, v.Y, LAID) end end
         put(pa.X, pa.Y, LAID)
       else put(pa.X, pa.Y, high_a) end                  -- at the height of the plug, or of the shelf it comes from
       for _, v in ipairs(run) do put(v.X, v.Y, low) end
-      if b < s.all - s.b0 - 0.5 then
+      if db then
+        local land
+        if hb then put(hb.X, hb.Y, LAID); land = min(LAND, tb * 2 / 3)
+        else
+          local far = max(ahead(plug_b, db, pb), OUT)
+          local k = out_of(plug_b, db, far)
+          put(pb.X, pb.Y, LAID)
+          if ahead(plug_b, db, pb) < far - 1 then local w = corner(pb, k, db); put(w.X, w.Y, LAID) end
+          put(k.X, k.Y, LAID); land = min(LAND, far * 2 / 3)
+        end
+        local sc = s_curve(plug_b, db, high_b, LAID, land)
+        for k = #sc, 1, -1 do put(sc[k].X, sc[k].Y, sc[k].Z) end
+      elseif b < s.all - s.b0 - 0.5 then
         local near = M.along(s, s.all - min(s.b0 / 2, OUT))
         put(pb.X, pb.Y, LAID)
         for k, v in ipairs(s.way) do if s.at[k] > b + 0.5 and s.at[k] < s.all - OUT then put(v.X, v.Y, LAID) end end

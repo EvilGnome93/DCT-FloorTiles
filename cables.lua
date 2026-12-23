@@ -31,7 +31,8 @@ end
 local function plug(route, i)
   return try(function()
     local v = route.Plugs[i]:K2_GetComponentLocation()
-    return type(v.X) == "number" and { X = v.X, Y = v.Y, Z = v.Z } or nil
+    local up = try(function() local u = route.Plugs[i]:GetUpVector(); return { X = u.X, Y = u.Y, Z = u.Z } end)   -- points out of the machine
+    return type(v.X) == "number" and { X = v.X, Y = v.Y, Z = v.Z, D = up } or nil
   end)
 end
 
