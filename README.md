@@ -2,7 +2,7 @@
 
 Real datacenters hide their cables under a raised floor. Now yours can too.
 
-Buy the raised floor once for your Datacenter hall. Your power and network cables can then run below the tiles, in
+Buy the raised floor once for your Datacenter hall. Your power and network cables and your water and drain lines can then run below the tiles, in
 yellow cable trays. Lift a tile to see them, choose per cable whether it runs on the floor or below it, and choose where
 it goes into the floor.
 
@@ -13,7 +13,7 @@ it goes into the floor.
 
 * **One purchase for the whole Datacenter hall**, on the Locations page of the Company menu: $750,000 (a setting)
 * **Floor tiles** with a steel frame below them. Look at a tile and press **T** to lift it or put it back
-* **Power and network cables run below the floor**, in yellow trays. They follow by themselves when you move or
+* **Power and network cables, water and drain lines run below the floor**, in yellow trays. They follow by themselves when you move or
   sell a cable
 * **Your choice per cable:** a cable you lay stays on the floor. Look at it and press **Shift+T** to put it below the
   floor or back on top. Short cables, like a switch right next to a rack, can go below too
@@ -63,7 +63,8 @@ In the mod's settings in the game, or in `config.json`. A new key works from the
 
 ## Good to know
 
-* Only the Datacenter hall, and only power and network cables. Air and water lines stay on the floor.
+* Only the Datacenter hall. Power and network cables, water and drain lines can go below; air ducts and high voltage lines stay on
+  the floor. Extra inputs of a cooling tower or a CDU (its power and drain) stay on the floor too.
 * The floor stays solid above an open tile: you, your staff and your machines don't fall in. You lay cables with the
   game's own tools, as always.
 * The mod never changes your cables. Their corners stay on the floor in your save. The mod only hides how the game draws

@@ -17,7 +17,8 @@ local RACK = {
   { prop = "PowerCablePoints", src = "PowerSource", route = "PowerRoute", kind = 0 },
   { prop = "DataCablePoints", src = "DataSource", route = "DataRoute", kind = 2 },
 }
-local RADIUS = { [0] = { "PowerRadius", 1.4 }, [2] = { "DataRadius", 0.9 } }      -- EDCTUtilityKind: power, network
+-- EDCTUtilityKind: 0 power, 2 network, 3 water, 4 drain (1 cooling is the rack's air duct, 5 and 6 are high voltage: not below)
+local RADIUS = { [0] = { "PowerRadius", 1.4 }, [2] = { "DataRadius", 0.9 }, [3] = { "WaterRadius", 1.6 }, [4] = { "DrainRadius", 2.0 } }
 
 local valid, try = G.valid, G.try
 
@@ -100,7 +101,8 @@ function M.new(changed, on_floor, choices)
     d.cells = D.cells(runs)
     d.layer = D.layer(d.cells, taken, LAYERS)
     local low = T.BOTTOM + 2.4 + (d.layer - 1) * LAYER
-    local r = try(function() return c.route[RADIUS[c.kind][1]] end) or RADIUS[c.kind][2]
+    local r = try(function() return c.route[RADIUS[c.kind][1]] end)
+    if type(r) ~= "number" or r <= 0 then r = RADIUS[c.kind][2] end                -- water and drain: the size of their pipe
     local line, _, holes = D.line(p, a, b, low, (d.layer - 1) * 2 * r, mine)
     local tube = D.tube(D.round(line, BEND, STEPS), r, SIDES)
     tube.material = c.route.Tube:GetMaterial(0)
@@ -146,16 +148,22 @@ function M.new(changed, on_floor, choices)
 
   local function start_round()
     round, at, seen = {}, 0, {}
+    local had = {}
     local function add(class, lines)
       for _, o in pairs(DCT.find_all(class) or {}) do
+        local id = G.name(o)
+        if not had[id] then had[id] = true
         for _, l in ipairs(lines) do
           local kind = l.kind or tonumber(try(function() return o.Kind end))
-          if RADIUS[kind] then round[#round + 1] = { o = o, l = l, kind = kind, route = try(function() return o[l.route] end), key = G.name(o) .. "." .. l.prop } end
+          if RADIUS[kind] then round[#round + 1] = { o = o, l = l, kind = kind, route = try(function() return o[l.route] end), key = id .. "." .. l.prop } end
+        end
         end
       end
     end
-    add("DCTDistributor", DIST)
     add("DCTServerRack", RACK)
+    -- Distributors, and also repeaters and junctions after a water manifold: every utility machine with an input line
+    add("DCTDistributor", DIST)
+    add("DCTUtilityActor", DIST)
   end
 
   function S.tick()
@@ -203,7 +211,7 @@ function M.new(changed, on_floor, choices)
     return best, spot
   end
 
-  -- The cable the player looks at, for the hint: { kind = 0 power or 2 network, floor = lies on the floor }, or nil.
+  -- The cable the player looks at, for the hint: { kind = 0 power, 2 network, 3 water, 4 drain, floor = lies on the floor }, or nil.
   -- Changes nothing.
   function S.peek(from, dir, far, gap)
     local d = looked_at(from, dir, far, gap)

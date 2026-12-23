@@ -1,4 +1,4 @@
--- Floor Tiles: a floor of tiles for the Datacenter hall, with the power and network cables below it.
+-- Floor Tiles: a floor of tiles for the Datacenter hall, with the cables and water and drain lines below it.
 -- Bought once, on the Locations page of the Company menu. The purchase is a mark in the save, so in co-op everybody
 -- sees it. Which tiles are open and how the cables run is kept per player: the ModKit has no way yet to tell the others.
 local Surface, Card, Tiles, Hint = require("surface"), require("card"), require("tiles"), require("hint")
@@ -8,29 +8,29 @@ local PRICE = math.max(0, math.floor(tonumber(cfg.price) or 750000))
 local MARK = "bought"
 
 local TEXT = {
-  en = { tile = "Floor tile", lift = "Lift", lay = "Lay", power = "Power cable", network = "Network cable",
+  en = { tile = "Floor tile", lift = "Lift", lay = "Lay", power = "Power cable", network = "Network cable", water = "Water line", drain = "Drain line",
     to_floor = "On the floor", to_below = "Below the floor", in_here = "Into the floor here", shift = "Shift", ctrl = "Ctrl",
     tiles = "Tiles: %s", light = "Light", grey = "Grey", dark = "Dark", blue = "Blue-grey",
     title = "Floor Tiles", buy = "Buy $%s", confirm = "Confirm $%s", owned = "Owned", needs = "Needs the Datacenter hall", host = "Host only",
-    about = "Floor tiles for the Datacenter hall. Power and network cables run below them: nobody trips, no interference, and every cable counts as tidy.",
+    about = "Floor tiles for the Datacenter hall. Power and network cables, water and drain lines run below them: nobody trips, no interference, and every cable counts as tidy.",
     yours = "Yours. Look at a tile: %s lifts or lays it. Look at a cable: Shift+%s moves it onto or below the floor, Ctrl+%s lets it go down right there.",
-    floor = "Cable lies on the floor", below = "Cable runs below the floor", enters = "Cable goes into the floor here", none = "Look at a power or network cable", moved = "Yours. It is there once your company works in the Datacenter hall.",
+    floor = "Cable lies on the floor", below = "Cable runs below the floor", enters = "Cable goes into the floor here", none = "Look at a cable or a water or drain line", moved = "Yours. It is there once your company works in the Datacenter hall.",
     bought = "The raised floor is laid", poor = "Not enough money for the raised floor", failed = "The raised floor could not be bought" },
-  nl = { tile = "Vloertegel", lift = "Optillen", lay = "Terugleggen", power = "Stroomkabel", network = "Netwerkkabel",
+  nl = { tile = "Vloertegel", lift = "Optillen", lay = "Terugleggen", power = "Stroomkabel", network = "Netwerkkabel", water = "Waterleiding", drain = "Afvoerleiding",
     to_floor = "Op de vloer", to_below = "Onder de vloer", in_here = "Hier de vloer in", shift = "Shift", ctrl = "Ctrl",
     tiles = "Tegels: %s", light = "Licht", grey = "Grijs", dark = "Donker", blue = "Blauwgrijs",
     title = "Floor Tiles", buy = "Kopen: $%s", confirm = "Bevestigen: $%s", owned = "Gekocht", needs = "Datacenter-hal nodig", host = "Alleen de host",
-    about = "Vloertegels voor de Datacenter-hal. Stroom- en netwerkkabels lopen eronder: niemand struikelt, geen storing, en elke kabel telt als netjes.",
+    about = "Vloertegels voor de Datacenter-hal. Stroom- en netwerkkabels, water- en afvoerleidingen lopen eronder: niemand struikelt, geen storing, en elke kabel telt als netjes.",
     yours = "Van jou. Kijk naar een tegel: %s tilt hem op of legt hem terug. Kijk naar een kabel: Shift+%s legt hem op of onder de vloer, Ctrl+%s laat hem precies daar de vloer in gaan.",
-    floor = "Kabel ligt op de vloer", below = "Kabel loopt onder de vloer", enters = "Kabel gaat hier de vloer in", none = "Kijk naar een stroom- of netwerkkabel", moved = "Van jou. Hij ligt er zodra je bedrijf in de Datacenter-hal werkt.",
+    floor = "Kabel ligt op de vloer", below = "Kabel loopt onder de vloer", enters = "Kabel gaat hier de vloer in", none = "Kijk naar een kabel of een water- of afvoerleiding", moved = "Van jou. Hij ligt er zodra je bedrijf in de Datacenter-hal werkt.",
     bought = "De verhoogde vloer ligt erin", poor = "Niet genoeg geld voor de verhoogde vloer", failed = "De verhoogde vloer kon niet gekocht worden" },
-  de = { tile = "Bodenplatte", lift = "Anheben", lay = "Zurücklegen", power = "Stromkabel", network = "Netzwerkkabel",
+  de = { tile = "Bodenplatte", lift = "Anheben", lay = "Zurücklegen", power = "Stromkabel", network = "Netzwerkkabel", water = "Wasserleitung", drain = "Abwasserleitung",
     to_floor = "Auf den Boden", to_below = "Unter den Boden", in_here = "Hier in den Boden", shift = "Umschalt", ctrl = "Strg",
     tiles = "Platten: %s", light = "Hell", grey = "Grau", dark = "Dunkel", blue = "Blaugrau",
     title = "Floor Tiles", buy = "Kaufen: %s $", confirm = "Bestätigen: %s $", owned = "Gekauft", needs = "Braucht die Datacenter-Halle", host = "Nur der Host",
-    about = "Bodenplatten für die Datacenter-Halle. Strom- und Netzwerkkabel laufen darunter: niemand stolpert, keine Störungen, und jedes Kabel gilt als ordentlich.",
+    about = "Bodenplatten für die Datacenter-Halle. Strom- und Netzwerkkabel, Wasser- und Abwasserleitungen laufen darunter: niemand stolpert, keine Störungen, und jedes Kabel gilt als ordentlich.",
     yours = "Gehört dir. Schau auf eine Platte: %s hebt sie an oder legt sie zurück. Schau auf ein Kabel: Umschalt+%s legt es auf oder unter den Boden, Strg+%s lässt es genau dort in den Boden gehen.",
-    floor = "Kabel liegt auf dem Boden", below = "Kabel läuft unter dem Boden", enters = "Kabel geht hier in den Boden", none = "Schau auf ein Strom- oder Netzwerkkabel", moved = "Gehört dir. Er liegt, sobald deine Firma in der Datacenter-Halle arbeitet.",
+    floor = "Kabel liegt auf dem Boden", below = "Kabel läuft unter dem Boden", enters = "Kabel geht hier in den Boden", none = "Schau auf ein Kabel oder eine Wasser- oder Abwasserleitung", moved = "Gehört dir. Er liegt, sobald deine Firma in der Datacenter-Halle arbeitet.",
     bought = "Der Doppelboden ist verlegt", poor = "Nicht genug Geld für den Doppelboden", failed = "Der Doppelboden konnte nicht gekauft werden" },
 }
 local function text(key)
@@ -216,7 +216,8 @@ local function hint_for(pc)
   end
   if on_tile ~= nil then table.insert(keys, 1, { cfg.key, text(on_tile and "lay" or "lift") }) end
   if #keys == 0 then return nil end
-  return { title = c and text(c.kind == 2 and "network" or "power") or text("tile"), keys = keys }
+  local NAMES = { [0] = "power", [2] = "network", [3] = "water", [4] = "drain" }
+  return { title = c and text(NAMES[c.kind] or "power") or text("tile"), keys = keys }
 end
 
 local hint_fails = 0                                    -- in a row: 20 times means it won't work, and it stops

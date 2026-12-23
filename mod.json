@@ -1,12 +1,12 @@
 {
   "id": "FloorTiles",
   "name": "Floor Tiles",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "author": "EvilGnome93",
-  "description": "A raised floor for the Datacenter hall: floor tiles you can lift, with the power and network cables below them. Bought on the Locations page. In co-op, everybody needs the mod.",
+  "description": "A raised floor for the Datacenter hall: floor tiles you can lift, with the power and network cables and the water and drain lines below them. Bought on the Locations page. In co-op, everybody needs the mod.",
   "descriptions": {
-    "nl": "Een verhoogde vloer voor de Datacenter-hal: vloertegels die je kunt optillen, met de stroom- en netwerkkabels eronder. Te koop op de locatiepagina. In co-op heeft iedereen de mod nodig.",
-    "de": "Ein Doppelboden für die Datacenter-Halle: Bodenplatten zum Anheben, mit den Strom- und Netzwerkkabeln darunter. Zu kaufen auf der Standortseite. Im Koop brauchen alle die Mod."
+    "nl": "Een verhoogde vloer voor de Datacenter-hal: vloertegels die je kunt optillen, met de stroom- en netwerkkabels en de water- en afvoerleidingen eronder. Te koop op de locatiepagina. In co-op heeft iedereen de mod nodig.",
+    "de": "Ein Doppelboden für die Datacenter-Halle: Bodenplatten zum Anheben, mit den Strom- und Netzwerkkabeln und den Wasser- und Abwasserleitungen darunter. Zu kaufen auf der Standortseite. Im Koop brauchen alle die Mod."
   },
   "min_modkit": "0.8.5",
   "multiplayer": "any",
