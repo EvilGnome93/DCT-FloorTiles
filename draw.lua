@@ -21,7 +21,8 @@ local OUT = 12               -- cm a cable sticks out of its plug at least
 -- tiles, a tight bend down into the floor, and below the floor an L to the cable's own way
 local HANDLE = 12            -- cm the S-curve leaves the plug flat (its handle)
 local LAND = 32              -- cm in front of the plug where the S-curve reaches the tiles
-local DROP = 48              -- cm in front of the plug where it goes into the floor, unless the player chose a spot
+local DROP = 20              -- cm in front of the plug where it goes into the floor, unless the player chose a spot: within
+                             -- one 25 cm cell of the game's grid (Geoffrey, 2026-12-24, like the Workshop version 1.0.0)
 
 -- The two plugs in the order of the corners.
 local function in_order(p, a, b)
@@ -102,6 +103,21 @@ local function s_curve(pl, dir, z0, z1, land)
   end
   return list
 end
+-- From the plug into a ring at h, t cm out: one smooth bend that leaves the plug level and ends pointing straight down,
+-- 2 cm above the tiles in the middle of the ring (like the Workshop version). A plug that points down first goes down.
+local function bend(pl, dir, z0, t)
+  local h, hz = min(HANDLE, t * 0.4), max(0, min(t * 0.6, (z0 - 2) * 0.7))
+  local hu, z1 = h, z0
+  if pl.D and pl.D.Z < -0.7 then hu, z1 = 0, z0 - hz end
+  local list = {}
+  for k = 1, 12 do
+    local u = k / 12
+    local w = 1 - u
+    list[k] = out_of(pl, dir, 3 * w * w * u * hu + 3 * w * u * u * t + u ^ 3 * t,
+      w ^ 3 * z0 + 3 * w * w * u * z1 + 3 * w * u * u * (2 + hz) + u ^ 3 * 2)
+  end
+  return list
+end
 -- Where it goes into the floor in front of the plug: DROP cm out, a little further when that is on the steel between tiles
 local function hole_at(pl, dir, far)
   local function clear(c) local m = c % 100; return min(m, 100 - m) >= 6 end
@@ -154,8 +170,6 @@ function M.line(p, plug_a, plug_b, low, lift, ends)
       if da and not ca then ha, ta = hole_at(plug_a, da, s.all / 2 - 4) end
       if db and not cb then hb, tb = hole_at(plug_b, db, s.all / 2 - 4) end
       local ga, gb = ha or pa, hb or pb
-      if ha then ha = out_of(ha, da, 2) end               -- the bend is rounded off: it goes through the tiles 2 cm before
-      if hb then hb = out_of(hb, db, 2) end               -- its corner, so the corner lies 2 cm past the middle of the ring
       holes[#holes + 1] = { x = ga.X, y = ga.Y }
       holes[#holes + 1] = { x = gb.X, y = gb.Y }
       local run = { pa }
@@ -165,10 +179,9 @@ function M.line(p, plug_a, plug_b, low, lift, ends)
       if hb then run[#run + 1] = corner(hb, pb, db); run[#run + 1] = { X = hb.X, Y = hb.Y } end
       for _, v in ipairs(run) do v.Z = 0 end
       runs[#runs + 1] = run
-      if da then                                        -- from a plug: the S onto the tiles, then the flat bit
+      if da then                                        -- from a plug: the bend into the ring
         if ha then
-          for _, v in ipairs(s_curve(plug_a, da, high_a, LAID, min(LAND, ta * 2 / 3))) do put(v.X, v.Y, v.Z) end
-          put(ha.X, ha.Y, LAID)
+          for _, v in ipairs(bend(plug_a, da, high_a, ta)) do put(v.X, v.Y, v.Z) end
         else                                            -- straight on to level with the chosen spot, one turn, to it
           local far = max(ahead(plug_a, da, pa), OUT)
           for _, v in ipairs(s_curve(plug_a, da, high_a, LAID, min(LAND, far * 2 / 3))) do put(v.X, v.Y, v.Z) end
@@ -188,15 +201,14 @@ function M.line(p, plug_a, plug_b, low, lift, ends)
       for _, v in ipairs(run) do put(v.X, v.Y, low) end
       if db then
         local land
-        if hb then put(hb.X, hb.Y, LAID); land = min(LAND, tb * 2 / 3)
-        else
+        if not hb then
           local far = max(ahead(plug_b, db, pb), OUT)
           local k = out_of(plug_b, db, far)
           put(pb.X, pb.Y, LAID)
           if ahead(plug_b, db, pb) < far - 1 then local w = corner(pb, k, db); put(w.X, w.Y, LAID) end
           put(k.X, k.Y, LAID); land = min(LAND, far * 2 / 3)
         end
-        local sc = s_curve(plug_b, db, high_b, LAID, land)
+        local sc = hb and bend(plug_b, db, high_b, tb) or s_curve(plug_b, db, high_b, LAID, land)
         for k = #sc, 1, -1 do put(sc[k].X, sc[k].Y, sc[k].Z) end
       elseif b < s.all - s.b0 - 0.5 then
         local near = M.along(s, s.all - min(s.b0 / 2, OUT))

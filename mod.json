@@ -1,7 +1,7 @@
 {
   "id": "FloorTiles",
   "name": "Floor Tiles",
-  "version": "0.9.5",
+  "version": "1.0.0",
   "author": "EvilGnome93",
   "description": "A raised floor for the Datacenter hall: floor tiles you can lift, with the power and network cables and the water and drain lines below them. Bought on the Locations page. In co-op, everybody needs the mod.",
   "descriptions": {
